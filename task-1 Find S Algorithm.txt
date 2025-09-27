@@ -1,0 +1,21 @@
+import pandas as pd
+data = pd.DataFrame([
+    ['Sunny', 'Warm', 'Normal', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Rainy', 'Cold', 'High', 'Strong', 'Warm', 'Change', 'No'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Cool', 'Change', 'Yes']
+], columns=['Sky', 'AirTemp', 'Humidity', 'Wind', 'Water', 'Forecast', 'EnjoySport'])
+
+print("Training Data:\n", data)
+num_attributes = len(data.columns) - 1
+hypothesis = ['0'] * num_attributes
+for i in range(len(data)):
+    if data['EnjoySport'][i] == 'Yes':
+        for j in range(num_attributes):
+            if hypothesis[j] == '0':
+                hypothesis[j] = data.iloc[i, j]
+            elif hypothesis[j] != data.iloc[i, j]:
+                hypothesis[j] = '?'
+
+print("\nMost specific hypothesis (FIND-S result):")
+print(hypothesis)

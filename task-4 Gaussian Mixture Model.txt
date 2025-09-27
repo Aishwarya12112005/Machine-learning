@@ -1,0 +1,41 @@
+
+import numpy as np
+import pandas as pd
+from sklearn.mixture import GaussianMixture
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+print("Feature shape:", X.shape)
+print("Target shape:", y.shape)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+
+gmms = []
+for label in np.unique(y_train):
+    gmm = GaussianMixture(n_components=1, covariance_type='full', random_state=42)
+    gmm.fit(X_train[y_train == label])
+    gmms.append(gmm)
+
+
+y_pred = []
+for sample in X_test:
+    scores = [gmm.score_samples([sample]).mean() for gmm in gmms]
+    predicted_label = np.argmax(scores)
+    y_pred.append(predicted_label)
+
+y_pred = np.array(y_pred)
+
+
+acc = accuracy_score(y_test, y_pred)
+print("\nPredicted labels:", y_pred)
+print("True labels     :", y_test)
+print(f"\n Accuracy of GMM Classifier: {acc*100:.2f}%")

@@ -1,0 +1,50 @@
+import numpy as np
+import pandas as pd
+
+
+data = pd.DataFrame([
+    ['Sunny', 'Warm', 'Normal', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Rainy', 'Cold', 'High', 'Strong', 'Warm', 'Change', 'No'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Cool', 'Change', 'Yes']
+], columns=['Sky', 'AirTemp', 'Humidity', 'Wind', 'Water', 'Forecast', 'EnjoySport'])
+
+print("Training Data:\n")
+print(data)
+
+concepts = np.array(data.iloc[:, 0:-1])   
+target = np.array(data.iloc[:, -1])       
+
+
+S = concepts[0].copy()
+
+G = [['?' for i in range(len(S))]]
+
+print("\nInitial S:", S)
+print("Initial G:", G)
+
+
+for i, h in enumerate(concepts):
+    if target[i] == "Yes":  
+        for x in range(len(S)):
+            if h[x] != S[x]:  
+                S[x] = '?'
+       
+        G = [g for g in G if all(s == g[j] or g[j] == '?' for j, s in enumerate(S))]
+    else:  
+        Gtemp = []
+        for g in G:
+            for x in range(len(g)):
+                if g[x] == '?':
+                    if S[x] != h[x]:
+                        new_hypothesis = g.copy()
+                        new_hypothesis[x] = S[x]
+                        Gtemp.append(new_hypothesis)
+        G = Gtemp.copy()
+    print(f"\nStep {i+1} — Instance: {h}, Target: {target[i]}")
+    print("S:", S)
+    print("G:", G)
+
+
+print("\nFinal Specific Hypothesis S:", S)
+print("Final General Hypotheses G:", G)

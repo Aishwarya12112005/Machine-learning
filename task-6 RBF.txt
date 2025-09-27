@@ -1,0 +1,38 @@
+
+import pandas as pd
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, precision_score, recall_score, classification_report
+
+
+categories = ['alt.atheism', 'comp.graphics', 'sci.space', 'talk.politics.misc']  
+newsgroups = fetch_20newsgroups(subset='all', categories=categories, shuffle=True, random_state=42)
+
+print("Total documents:", len(newsgroups.data))
+
+vectorizer = TfidfVectorizer(stop_words='english', max_features=5000)
+X = vectorizer.fit_transform(newsgroups.data)
+y = newsgroups.target
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+
+
+clf = SVC(kernel='rbf', C=1.0, gamma='scale')
+clf.fit(X_train, y_train)
+
+
+y_pred = clf.predict(X_test)
+
+accuracy = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred, average='weighted')
+recall = recall_score(y_test, y_pred, average='weighted')
+
+print("\n Evaluation Metrics:")
+print(f"Classification Rate / Accuracy: {accuracy*100:.2f}%")
+print(f"Precision: {precision*100:.2f}%")
+print(f"Recall: {recall*100:.2f}%")
+
+print("\nClassification Report:\n")
+print(classification_report(y_test, y_pred, target_names=newsgroups.target_names))
